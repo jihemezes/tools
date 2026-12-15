@@ -1,6 +1,6 @@
 ; Installeur de l'édition installée de Mousiggler (Inno Setup 6).
 ; Compilation : ISCC.exe /DAppVersion=X.Y.Z installer\mousiggler.iss
-; Entrée : build\installed\Mousiggler.exe   Sortie : build\Mousiggler-Setup-vX.Y.Z.exe
+; Entrée : build\installed\Mousiggler.exe   Sortie : build\Mousiggler_Setup_vX.Y.Z.exe
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -27,7 +27,7 @@ UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 SetupIconFile=..\res\app.ico
 OutputDir=..\build
-OutputBaseFilename=Mousiggler-Setup-v{#AppVersion}
+OutputBaseFilename=Mousiggler_Setup_v{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

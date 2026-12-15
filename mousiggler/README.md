@@ -11,7 +11,7 @@ Mousiggler existe en deux éditions, qui portent le même numéro de version :
 
 | | Édition portable | Édition installée |
 |---|---|---|
-| Fichier | `Mousiggler-vX.Y.Z.zip` (contient `Mousiggler.exe`) | `Mousiggler-Setup-vX.Y.Z.exe` |
+| Paquet | `Mousiggler_Portable_vX.Y.Z.zip` (contient `Mousiggler.exe`) | `Mousiggler_Installer_vX.Y.Z.zip` (contient `Mousiggler_Setup_vX.Y.Z.exe`) |
 | Installation | aucune : double-clic sur l'exe | pour l'utilisateur courant, dans `%LOCALAPPDATA%\Programs\Mousiggler`, sans droits administrateur |
 | Réglages | perdus à la fermeture ; rien n'est écrit sur le PC (ni fichier, ni registre) | mémorisés dans `%APPDATA%\Mousiggler\Mousiggler.ini`, langue comprise |
 | Démarrer avec Windows | non | case à cocher dans l'installeur et dans Configuration (décochée par défaut) |
@@ -26,8 +26,8 @@ Points communs : aucun droit administrateur, aucun paramètre à passer.
 
 La dernière version se trouve dans les [Releases du dépôt](https://github.com/jihemezes/tools/releases?q=mousiggler) :
 
-- **portable** : téléchargez `Mousiggler-vX.Y.Z.zip`, décompressez-le, puis double-cliquez sur `Mousiggler.exe` ;
-- **installée** : téléchargez et lancez `Mousiggler-Setup-vX.Y.Z.exe`. L'installeur propose les 5 langues ;
+- **portable** : téléchargez `Mousiggler_Portable_vX.Y.Z.zip`, décompressez-le, puis double-cliquez sur `Mousiggler.exe` ;
+- **installée** : téléchargez `Mousiggler_Installer_vX.Y.Z.zip`, décompressez-le, puis lancez `Mousiggler_Setup_vX.Y.Z.exe`. L'installeur propose les 5 langues ;
   la langue choisie devient celle de l'application.
 
 ## Lancement
@@ -118,7 +118,7 @@ L'installeur se construit sous Windows avec [Inno Setup 6](https://jrsoftware.or
 après `build.sh` :
 
 ```
-ISCC.exe /DAppVersion=X.Y.Z installer\mousiggler.iss   # produit build\Mousiggler-Setup-vX.Y.Z.exe
+ISCC.exe /DAppVersion=X.Y.Z installer\mousiggler.iss   # produit build\Mousiggler_Setup_vX.Y.Z.exe
 ```
 
 Les icônes sont découpées dans `res/source-icons.png` par `tools/make_icons.py` (Python + Pillow) :
@@ -135,7 +135,7 @@ python3 tools/make_icons.py res/source-icons.png res
 3. Dans l'onglet **Actions** du dépôt, ouvrir « Mousiggler release » et cliquer sur **Run workflow**
    (ou pousser un tag `mousiggler-vX.Y.Z`).
 
-Le workflow compile les deux éditions, crée le zip portable et l'installeur, et publie la Release
+Le workflow compile les deux éditions, crée `Mousiggler_Portable_vX.Y.Z.zip` et `Mousiggler_Installer_vX.Y.Z.zip`, et publie la Release
 `mousiggler-vX.Y.Z` avec la section correspondante du CHANGELOG comme notes de version.
 Sur une pull request, il compile seulement, pour vérifier que tout se construit.
 

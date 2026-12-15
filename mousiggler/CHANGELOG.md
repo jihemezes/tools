@@ -2,7 +2,7 @@
 
 ## 0.5.0 (15/12/2026)
 - Nouvelle **édition installée**, à côté de l'édition portable et avec le même numéro de version :
-  - installeur `Mousiggler-Setup-vX.Y.Z.exe` (Inno Setup), pour l'utilisateur courant, sans droits administrateur,
+  - installeur `Mousiggler_Setup_vX.Y.Z.exe` (Inno Setup), pour l'utilisateur courant, sans droits administrateur,
     en 5 langues ; la langue choisie devient celle de l'application ;
   - réglages mémorisés dans `%APPDATA%\Mousiggler\Mousiggler.ini` ;
   - option « Lancer Mousiggler au démarrage de Windows », décochée par défaut ;
@@ -10,7 +10,8 @@
   - raccourci dans le menu Démarrer, raccourci sur le bureau en option ;
   - désinstallation depuis « Applications installées ».
 - « À propos » indique l'édition (portable ou installée).
-- Le workflow de release publie le zip portable et l'installeur, et compile aussi sur les pull requests.
+- Paquets aux noms explicites : `Mousiggler_Portable_vX.Y.Z.zip` et `Mousiggler_Installer_vX.Y.Z.zip`.
+- Le workflow de release publie les deux paquets, et compile aussi sur les pull requests.
 
 ## 0.4.0 (14/12/2026)
 - Interface traduite en anglais, français, espagnol, italien et allemand ; l'anglais est la langue par défaut.

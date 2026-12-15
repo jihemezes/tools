@@ -6,8 +6,9 @@
 #    (onglet Actions > « Mousiggler release » > Run workflow) : compilation + Release.
 #
 # La Release contient :
-#  - Mousiggler-vX.Y.Z.zip            édition portable (exe + README + CHANGELOG)
-#  - Mousiggler-Setup-vX.Y.Z.exe      installeur de l'édition installée (Inno Setup)
+#  - Mousiggler_Portable_vX.Y.Z.zip   édition portable (Mousiggler.exe + README + CHANGELOG)
+#  - Mousiggler_Installer_vX.Y.Z.zip  édition installée (Mousiggler_Setup_vX.Y.Z.exe + README + CHANGELOG)
+# Sur une pull request, les mêmes paquets sont disponibles en « artifacts » de l'exécution.
 # La version est lue dans mousiggler/src/resource.h (APP_VERSION_STR).
 name: Mousiggler release
 
@@ -45,22 +46,23 @@ jobs:
       - name: Compiler les deux éditions
         run: ./mousiggler/build.sh
 
-      - name: Préparer le zip portable
+      - name: Préparer le paquet portable
         run: |
-          d=Mousiggler-v${{ steps.ver.outputs.version }}
+          d=Mousiggler_Portable_v${{ steps.ver.outputs.version }}
           mkdir "$d"
           cp mousiggler/build/portable/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md "$d/"
-          zip -r "$d.zip" "$d"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: portable
-          path: Mousiggler-v${{ steps.ver.outputs.version }}.zip
+          name: Mousiggler_Portable_v${{ steps.ver.outputs.version }}
+          path: Mousiggler_Portable_v${{ steps.ver.outputs.version }}/
 
+      # Fichier intermédiaire pour le job suivant (pas à télécharger).
       - uses: actions/upload-artifact@v4
         with:
-          name: installed-exe
+          name: interne-exe-edition-installee
           path: mousiggler/build/installed/Mousiggler.exe
+          retention-days: 1
 
   installer:
     name: Construire l'installeur (Inno Setup)
@@ -71,7 +73,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: installed-exe
+          name: interne-exe-edition-installee
           path: mousiggler/build/installed
 
       - name: Installer Inno Setup si besoin
@@ -86,10 +88,18 @@ jobs:
         shell: pwsh
         run: '& $env:ISCC "/DAppVersion=${{ needs.build.outputs.version }}" mousiggler\installer\mousiggler.iss'
 
+      - name: Préparer le paquet installeur
+        shell: pwsh
+        run: |
+          $v = "${{ needs.build.outputs.version }}"
+          $d = "Mousiggler_Installer_v$v"
+          New-Item -ItemType Directory $d | Out-Null
+          Copy-Item "mousiggler\build\Mousiggler_Setup_v$v.exe", mousiggler\README.md, mousiggler\CHANGELOG.md $d
+
       - uses: actions/upload-artifact@v4
         with:
-          name: installer
-          path: mousiggler/build/Mousiggler-Setup-v${{ needs.build.outputs.version }}.exe
+          name: Mousiggler_Installer_v${{ needs.build.outputs.version }}
+          path: Mousiggler_Installer_v${{ needs.build.outputs.version }}/
 
   release:
     name: Publier la Release
@@ -101,8 +111,14 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          pattern: Mousiggler_*
           path: dist
-          merge-multiple: true
+
+      - name: Créer les zips
+        run: |
+          cd dist
+          for d in Mousiggler_Portable_v* Mousiggler_Installer_v*; do zip -r "$d.zip" "$d"; done
+          ls -l
 
       - name: Notes de version (section du CHANGELOG)
         run: |
@@ -112,8 +128,8 @@ jobs:
 
           ---
           **Deux éditions au choix :**
-          - `Mousiggler-vX.Y.Z.zip` : édition portable. Décompressez, puis double-cliquez sur `Mousiggler.exe`. Rien n'est écrit sur le PC.
-          - `Mousiggler-Setup-vX.Y.Z.exe` : édition installée, pour l'utilisateur courant et sans droits administrateur. Elle mémorise les réglages et peut démarrer avec Windows.
+          - `Mousiggler_Portable_vX.Y.Z.zip` : édition portable. Décompressez, puis double-cliquez sur `Mousiggler.exe`. Rien n'est écrit sur le PC.
+          - `Mousiggler_Installer_vX.Y.Z.zip` : édition installée. Décompressez, puis lancez `Mousiggler_Setup_vX.Y.Z.exe`. Installation pour l'utilisateur courant, sans droits administrateur ; les réglages sont mémorisés et l'app peut démarrer avec Windows.
 
           Les exe ne sont pas signés : si SmartScreen s'affiche, cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
           TXT
@@ -125,7 +141,7 @@ jobs:
         run: |
           v=${{ needs.build.outputs.version }}
           tag=mousiggler-v$v
-          files="dist/Mousiggler-v$v.zip dist/Mousiggler-Setup-v$v.exe"
+          files="dist/Mousiggler_Portable_v$v.zip dist/Mousiggler_Installer_v$v.zip"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" $files --clobber
           else
