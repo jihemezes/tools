@@ -1,8 +1,18 @@
+/*
+ * Mousiggler
+ * Copyright (C) 2026 Jean-Michel EZES
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
+ * selon les termes de la GNU General Public License publiée par la Free Software
+ * Foundation, version 3 de la licence ou (à votre choix) toute version ultérieure.
+ * Il est distribué SANS AUCUNE GARANTIE. Voir le fichier LICENSE.
+ */
 #pragma once
 
-#define APP_VERSION_STR  "0.5.0"
-#define APP_VERSION_W    L"0.5.0"
-#define APP_VERSION_RC   0,5,0,0
+#define APP_VERSION_STR  "0.5.1"
+#define APP_VERSION_W    L"0.5.1"
+#define APP_VERSION_RC   0,5,1,0
 
 #define IDI_APP          100
 #define IDI_TRAY         101

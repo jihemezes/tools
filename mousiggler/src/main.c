@@ -1,4 +1,14 @@
 /*
+ * Mousiggler
+ * Copyright (C) 2026 Jean-Michel EZES
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
+ * selon les termes de la GNU General Public License publiée par la Free Software
+ * Foundation, version 3 de la licence ou (à votre choix) toute version ultérieure.
+ * Il est distribué SANS AUCUNE GARANTIE. Voir le fichier LICENSE.
+ */
+/*
  * Mousiggler - simule l'utilisation de la souris pour empêcher la mise en veille
  * et les statuts « absent » (Teams, etc.).
  *
@@ -628,6 +638,7 @@ static void showAbout(void)
     _snwprintf(tail, MAX_PATH + 256, L"%s", T(S_ABOUT_PORTABLE));
 #endif
     wcsncat(buf, tail, 2047 - wcslen(buf));
+    wcsncat(buf, T(S_ABOUT_LICENSE), 2047 - wcslen(buf));
     MSGBOXPARAMSW mb = { sizeof(mb) };
     mb.hwndOwner = g_wnd;
     mb.hInstance = g_inst;

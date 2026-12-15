@@ -1,3 +1,4 @@
+# Mousiggler - Copyright (C) 2026 Jean-Michel EZES - SPDX-License-Identifier: GPL-3.0-or-later
 # Découpe les icônes Mousiggler dans l'image fournie (res/source-icons.png) :
 #  - app.ico     : icône carrée de l'exe
 #  - tray.ico    : petite icône ronde de la zone de notification

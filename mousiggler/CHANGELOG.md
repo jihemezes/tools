@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 0.5.1 (15/12/2026)
+- Licence GNU GPL v3 : fichier LICENSE, mention dans « À propos », dans les propriétés de l'exe
+  et page de licence dans l'installeur.
+- Politique de signature du code et de confidentialité (`CODE_SIGNING_POLICY.md`).
+- Workflow prêt pour la signature SignPath (inactive tant que SignPath n'est pas configuré).
+
 ## 0.5.0 (15/12/2026)
 - Nouvelle **édition installée**, à côté de l'édition portable et avec le même numéro de version :
   - installeur `Mousiggler_Setup_vX.Y.Z.exe` (Inno Setup), pour l'utilisateur courant, sans droits administrateur,
