@@ -21,6 +21,8 @@ enum {
     S_CFG_SPEED, S_SPEED_SLOW, S_SPEED_MEDIUM, S_SPEED_FAST, S_CFG_TYPE,
     S_CFG_KEEPAWAKE, S_CFG_KEYBOARD, S_CFG_NOTE, S_BTN_OK, S_BTN_CANCEL, S_ERR_IDLE, S_ERR_AMP,
     S_WELCOME, S_ABOUT_TITLE, S_ABOUT, S_ALREADY, S_HELP,
+    S_CFG_STARTUP, S_CFG_SHOWWELCOME, S_CFG_NOTE_SAVED,
+    S_EDITION_PORTABLE, S_EDITION_INSTALLED, S_ABOUT_PORTABLE, S_ABOUT_INSTALLED,
     S_COUNT
 };
 
@@ -145,41 +147,31 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
 /* S_ABOUT_TITLE */ {
     L"About Mousiggler", L"À propos de Mousiggler", L"Acerca de Mousiggler",
     L"Informazioni su Mousiggler", L"Über Mousiggler" },
-/* S_ABOUT (%s = version, %s = auteur) */ {
-    L"Mousiggler %s\nCreated by %s\n\n"
+/* S_ABOUT (%s = version, %s = édition, %s = auteur) */ {
+    L"Mousiggler %s (%s)\nCreated by %s\n\n"
     L"Gently moves the pointer when the mouse is idle, to prevent sleep mode and the \"away\" status.\n"
     L"Movement stops as soon as you use the mouse again.\n\n"
-    L"Click the icon in the notification area for Pause, Settings, About, Ko-fi and Stop.\n\n"
-    L"Portable application: nothing is written on this PC (no file, no registry).\n"
-    L"Changed settings are lost when Mousiggler closes.",
+    L"Click the icon in the notification area for Pause, Settings, About, Ko-fi and Stop.\n\n",
 
-    L"Mousiggler %s\nCréé par %s\n\n"
+    L"Mousiggler %s (%s)\nCréé par %s\n\n"
     L"Fait bouger légèrement le curseur quand la souris n'est plus utilisée, pour empêcher la mise en veille et le statut « absent ».\n"
     L"Les mouvements s'arrêtent dès que vous reprenez la souris.\n\n"
-    L"Clic sur l'icône de la zone de notification : Pause, Configuration, À propos, Ko-fi et Stop.\n\n"
-    L"Application portable : rien n'est écrit sur ce PC (ni fichier, ni registre).\n"
-    L"Les réglages modifiés sont perdus à la fermeture.",
+    L"Clic sur l'icône de la zone de notification : Pause, Configuration, À propos, Ko-fi et Stop.\n\n",
 
-    L"Mousiggler %s\nCreado por %s\n\n"
+    L"Mousiggler %s (%s)\nCreado por %s\n\n"
     L"Mueve ligeramente el puntero cuando el ratón está inactivo, para impedir la suspensión y el estado «ausente».\n"
     L"El movimiento se detiene en cuanto vuelve a usar el ratón.\n\n"
-    L"Haga clic en el icono del área de notificación: Pausa, Configuración, Acerca de, Ko-fi y Detener.\n\n"
-    L"Aplicación portátil: no se escribe nada en este PC (ni archivos, ni registro).\n"
-    L"Los ajustes modificados se pierden al cerrar.",
+    L"Haga clic en el icono del área de notificación: Pausa, Configuración, Acerca de, Ko-fi y Detener.\n\n",
 
-    L"Mousiggler %s\nCreato da %s\n\n"
+    L"Mousiggler %s (%s)\nCreato da %s\n\n"
     L"Sposta leggermente il puntatore quando il mouse è inattivo, per impedire la sospensione e lo stato «assente».\n"
     L"Il movimento si ferma non appena riprende il mouse.\n\n"
-    L"Clicchi sull'icona nell'area di notifica: Pausa, Impostazioni, Informazioni, Ko-fi e Stop.\n\n"
-    L"Applicazione portatile: nulla viene scritto su questo PC (né file, né registro).\n"
-    L"Le impostazioni modificate si perdono alla chiusura.",
+    L"Clicchi sull'icona nell'area di notifica: Pausa, Impostazioni, Informazioni, Ko-fi e Stop.\n\n",
 
-    L"Mousiggler %s\nErstellt von %s\n\n"
+    L"Mousiggler %s (%s)\nErstellt von %s\n\n"
     L"Bewegt den Mauszeiger leicht, wenn die Maus nicht benutzt wird, um den Energiesparmodus und den Status „Abwesend“ zu verhindern.\n"
     L"Sobald Sie die Maus wieder benutzen, stoppt die Bewegung.\n\n"
-    L"Klicken Sie auf das Symbol im Infobereich: Pause, Einstellungen, Über, Ko-fi und Stopp.\n\n"
-    L"Portable Anwendung: Auf diesem PC wird nichts geschrieben (keine Datei, keine Registry).\n"
-    L"Geänderte Einstellungen gehen beim Beenden verloren." },
+    L"Klicken Sie auf das Symbol im Infobereich: Pause, Einstellungen, Über, Ko-fi und Stopp.\n\n" },
 
 /* S_ALREADY */ {
     L"Mousiggler is already running.\nIts icon is in the notification area.",
@@ -233,4 +225,34 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
     L"  /lang L      en | fr | es | it | de\n"
     L"  /pause       pausiert starten\n\n"
     L"Es wird nichts gespeichert: Die Einstellungen gelten nur für diese Ausführung." },
+/* S_CFG_STARTUP */ {
+    L"Start Mousiggler with Windows", L"Lancer Mousiggler au démarrage de Windows",
+    L"Iniciar Mousiggler con Windows", L"Avvia Mousiggler all'avvio di Windows",
+    L"Mousiggler mit Windows starten" },
+/* S_CFG_SHOWWELCOME */ {
+    L"Show the welcome window at startup", L"Afficher la fenêtre d'accueil au lancement",
+    L"Mostrar la ventana de bienvenida al iniciar", L"Mostra la finestra di benvenuto all'avvio",
+    L"Begrüßungsfenster beim Start anzeigen" },
+/* S_CFG_NOTE_SAVED */ {
+    L"Settings are saved and restored at the next launch.",
+    L"Les réglages sont enregistrés et retrouvés au prochain lancement.",
+    L"Los ajustes se guardan y se recuperan en el siguiente inicio.",
+    L"Le impostazioni vengono salvate e ritrovate al prossimo avvio.",
+    L"Die Einstellungen werden gespeichert und beim nächsten Start wiederhergestellt." },
+/* S_EDITION_PORTABLE */ {
+    L"portable edition", L"édition portable", L"edición portátil", L"edizione portatile", L"portable Edition" },
+/* S_EDITION_INSTALLED */ {
+    L"installed edition", L"édition installée", L"edición instalada", L"edizione installata", L"installierte Edition" },
+/* S_ABOUT_PORTABLE */ {
+    L"Portable application: nothing is written on this PC (no file, no registry).\nChanged settings are lost when Mousiggler closes.",
+    L"Application portable : rien n'est écrit sur ce PC (ni fichier, ni registre).\nLes réglages modifiés sont perdus à la fermeture.",
+    L"Aplicación portátil: no se escribe nada en este PC (ni archivos, ni registro).\nLos ajustes modificados se pierden al cerrar.",
+    L"Applicazione portatile: nulla viene scritto su questo PC (né file, né registro).\nLe impostazioni modificate si perdono alla chiusura.",
+    L"Portable Anwendung: Auf diesem PC wird nichts geschrieben (keine Datei, keine Registry).\nGeänderte Einstellungen gehen beim Beenden verloren." },
+/* S_ABOUT_INSTALLED (%s = fichier de réglages) */ {
+    L"Settings are saved in:\n%s",
+    L"Les réglages sont enregistrés dans :\n%s",
+    L"Los ajustes se guardan en:\n%s",
+    L"Le impostazioni sono salvate in:\n%s",
+    L"Die Einstellungen werden gespeichert in:\n%s" },
 };

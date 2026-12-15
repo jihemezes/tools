@@ -1,26 +1,35 @@
-# Compile Mousiggler et publie l'exe dans une Release GitHub.
+# Compile les deux éditions de Mousiggler et publie une Release GitHub.
+#
 # Déclenchement :
-#  - en poussant un tag « mousiggler-vX.Y.Z » ;
-#  - ou à la main : onglet Actions > « Mousiggler release » > Run workflow.
+#  - pull request touchant mousiggler/ : compilation seule (vérification), sans Release ;
+#  - tag « mousiggler-vX.Y.Z » poussé, ou lancement manuel
+#    (onglet Actions > « Mousiggler release » > Run workflow) : compilation + Release.
+#
+# La Release contient :
+#  - Mousiggler_Portable_vX.Y.Z.zip   édition portable (Mousiggler.exe + README + CHANGELOG)
+#  - Mousiggler_Installer_vX.Y.Z.zip  édition installée (Mousiggler_Setup_vX.Y.Z.exe + README + CHANGELOG)
+# Sur une pull request, les mêmes paquets sont disponibles en « artifacts » de l'exécution.
 # La version est lue dans mousiggler/src/resource.h (APP_VERSION_STR).
 name: Mousiggler release
 
 on:
   push:
     tags: ["mousiggler-v*"]
+  pull_request:
+    paths: ["mousiggler/**", ".github/workflows/mousiggler-release.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  build:
+    name: Compiler les exe (MinGW)
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Installer MinGW-w64
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip
 
       - name: Lire la version
         id: ver
@@ -31,30 +40,110 @@ jobs:
             echo "::error::Le tag ${GITHUB_REF_NAME} ne correspond pas à la version $v de resource.h"; exit 1
           fi
 
-      - name: Compiler
+      - name: Installer MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip
+
+      - name: Compiler les deux éditions
         run: ./mousiggler/build.sh
 
-      - name: Préparer le zip
+      - name: Préparer le paquet portable
         run: |
-          d=Mousiggler-v${{ steps.ver.outputs.version }}
+          d=Mousiggler_Portable_v${{ steps.ver.outputs.version }}
           mkdir "$d"
-          cp mousiggler/build/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md "$d/"
-          zip -r "$d.zip" "$d"
+          cp mousiggler/build/portable/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md "$d/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mousiggler_Portable_v${{ steps.ver.outputs.version }}
+          path: Mousiggler_Portable_v${{ steps.ver.outputs.version }}/
+
+      # Fichier intermédiaire pour le job suivant (pas à télécharger).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interne-exe-edition-installee
+          path: mousiggler/build/installed/Mousiggler.exe
+          retention-days: 1
+
+  installer:
+    name: Construire l'installeur (Inno Setup)
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: interne-exe-edition-installee
+          path: mousiggler/build/installed
+
+      - name: Installer Inno Setup si besoin
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe introuvable" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compiler l'installeur
+        shell: pwsh
+        run: '& $env:ISCC "/DAppVersion=${{ needs.build.outputs.version }}" mousiggler\installer\mousiggler.iss'
+
+      - name: Préparer le paquet installeur
+        shell: pwsh
+        run: |
+          $v = "${{ needs.build.outputs.version }}"
+          $d = "Mousiggler_Installer_v$v"
+          New-Item -ItemType Directory $d | Out-Null
+          Copy-Item "mousiggler\build\Mousiggler_Setup_v$v.exe", mousiggler\README.md, mousiggler\CHANGELOG.md $d
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mousiggler_Installer_v${{ needs.build.outputs.version }}
+          path: Mousiggler_Installer_v${{ needs.build.outputs.version }}/
+
+  release:
+    name: Publier la Release
+    if: github.event_name != 'pull_request'
+    needs: [build, installer]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Mousiggler_*
+          path: dist
+
+      - name: Créer les zips
+        run: |
+          cd dist
+          for d in Mousiggler_Portable_v* Mousiggler_Installer_v*; do zip -r "$d.zip" "$d"; done
+          ls -l
 
       - name: Notes de version (section du CHANGELOG)
         run: |
-          v=${{ steps.ver.outputs.version }}
+          v=${{ needs.build.outputs.version }}
           awk -v v="$v" '$0 ~ "^## "v" " {p=1; next} /^## / {p=0} p' mousiggler/CHANGELOG.md > notes.md
-          printf '\n---\nDécompressez le zip, puis double-cliquez sur `Mousiggler.exe` : aucune installation, aucun droit administrateur.\nL'"'"'exe n'"'"'est pas signé : si SmartScreen s'"'"'affiche, cliquez sur « Informations complémentaires », puis « Exécuter quand même ».\n' >> notes.md
+          cat >> notes.md <<'TXT'
 
-      - name: Publier la Release
+          ---
+          **Deux éditions au choix :**
+          - `Mousiggler_Portable_vX.Y.Z.zip` : édition portable. Décompressez, puis double-cliquez sur `Mousiggler.exe`. Rien n'est écrit sur le PC.
+          - `Mousiggler_Installer_vX.Y.Z.zip` : édition installée. Décompressez, puis lancez `Mousiggler_Setup_vX.Y.Z.exe`. Installation pour l'utilisateur courant, sans droits administrateur ; les réglages sont mémorisés et l'app peut démarrer avec Windows.
+
+          Les exe ne sont pas signés : si SmartScreen s'affiche, cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
+          TXT
+          sed -i "s/vX\.Y\.Z/v$v/g; s/^          //" notes.md
+
+      - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=${{ steps.ver.outputs.version }}
+          v=${{ needs.build.outputs.version }}
           tag=mousiggler-v$v
+          files="dist/Mousiggler_Portable_v$v.zip dist/Mousiggler_Installer_v$v.zip"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "Mousiggler-v$v.zip" --clobber
+            gh release upload "$tag" $files --clobber
           else
-            gh release create "$tag" "Mousiggler-v$v.zip" --title "Mousiggler v$v" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "$tag" $files --title "Mousiggler v$v" --notes-file notes.md --target "$GITHUB_SHA"
           fi

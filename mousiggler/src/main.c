@@ -60,8 +60,20 @@ typedef struct {
     int keyboard;    /* le clavier compte comme activité */
 } Settings;
 
-/* Configuration par défaut intégrée (rien n'est lu ni écrit sur le disque). */
+/* Configuration par défaut intégrée. */
 static Settings g_set = { 10, 20, 5, MOVE_RANDOM, 1, 1 };
+
+/*
+ * Deux éditions sont compilées à partir de ce fichier :
+ *  - portable (défaut) : rien n'est lu ni écrit sur le disque ou dans le registre ;
+ *  - installée (MOUSIGGLER_INSTALLED) : réglages mémorisés dans %APPDATA%\Mousiggler,
+ *    démarrage avec Windows possible, fenêtre d'accueil facultative.
+ */
+#ifdef MOUSIGGLER_INSTALLED
+#define EDITION_TEXT S_EDITION_INSTALLED
+#else
+#define EDITION_TEXT S_EDITION_PORTABLE
+#endif
 
 /* ------------------------------------------------------------------ */
 /* État                                                                */
@@ -89,6 +101,97 @@ static wchar_t   g_tip[128];
 static int       g_iconState = -1;
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+#ifdef MOUSIGGLER_INSTALLED
+/* ------------------------------------------------------------------ */
+/* Édition installée : réglages et démarrage avec Windows              */
+/* ------------------------------------------------------------------ */
+
+static wchar_t g_iniPath[MAX_PATH];
+static wchar_t g_exePath[MAX_PATH];
+static int     g_showWelcome;   /* afficher la fenêtre d'accueil à chaque lancement */
+static int     g_firstRunDone;  /* la fenêtre a déjà été vue une fois */
+
+#define INI_SECTION L"Mousiggler"
+#define RUN_KEY     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+
+static void initPaths(void)
+{
+    GetModuleFileNameW(NULL, g_exePath, MAX_PATH);
+    wchar_t appdata[MAX_PATH], dir[MAX_PATH];
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, appdata))) {
+        _snwprintf(dir, MAX_PATH, L"%s\\Mousiggler", appdata);
+        CreateDirectoryW(dir, NULL);
+        _snwprintf(g_iniPath, MAX_PATH, L"%s\\Mousiggler.ini", dir);
+    }
+}
+
+static int iniInt(const wchar_t *key, int def)
+{
+    return (int)GetPrivateProfileIntW(INI_SECTION, key, def, g_iniPath);
+}
+
+static void iniPutInt(const wchar_t *key, int v)
+{
+    wchar_t buf[32];
+    _snwprintf(buf, 32, L"%d", v);
+    WritePrivateProfileStringW(INI_SECTION, key, buf, g_iniPath);
+}
+
+static void loadSettings(void)
+{
+    if (!g_iniPath[0]) return;
+    g_set.idleSec   = clampi(iniInt(L"IdleSeconds", g_set.idleSec), IDLE_MIN, IDLE_MAX);
+    g_set.amplitude = clampi(iniInt(L"Amplitude", g_set.amplitude), AMP_MIN, AMP_MAX);
+    g_set.speed     = clampi(iniInt(L"Speed", g_set.speed), 1, 10);
+    g_set.keepAwake = iniInt(L"KeepAwake", g_set.keepAwake) ? 1 : 0;
+    g_set.keyboard  = iniInt(L"KeyboardIsActivity", g_set.keyboard) ? 1 : 0;
+    g_showWelcome   = iniInt(L"ShowWelcome", 0) ? 1 : 0;
+    g_firstRunDone  = iniInt(L"FirstRunDone", 0) ? 1 : 0;
+    wchar_t buf[32];
+    GetPrivateProfileStringW(INI_SECTION, L"MoveType", MOVE_KEYS[g_set.moveType], buf, 32, g_iniPath);
+    for (int i = 0; i < MOVE_COUNT; i++) if (!_wcsicmp(buf, MOVE_KEYS[i])) g_set.moveType = i;
+    GetPrivateProfileStringW(INI_SECTION, L"Language", LANG_CODES[g_lang], buf, 32, g_iniPath);
+    for (int l = 0; l < LANG_COUNT; l++) if (!_wcsicmp(buf, LANG_CODES[l])) g_lang = l;
+}
+
+static void saveSettings(void)
+{
+    if (!g_iniPath[0]) return;
+    iniPutInt(L"IdleSeconds", g_set.idleSec);
+    iniPutInt(L"Amplitude", g_set.amplitude);
+    iniPutInt(L"Speed", g_set.speed);
+    WritePrivateProfileStringW(INI_SECTION, L"MoveType", MOVE_KEYS[g_set.moveType], g_iniPath);
+    iniPutInt(L"KeepAwake", g_set.keepAwake);
+    iniPutInt(L"KeyboardIsActivity", g_set.keyboard);
+    iniPutInt(L"ShowWelcome", g_showWelcome);
+    iniPutInt(L"FirstRunDone", g_firstRunDone);
+    WritePrivateProfileStringW(INI_SECTION, L"Language", LANG_CODES[g_lang], g_iniPath);
+}
+
+static BOOL startupEnabled(void)
+{
+    wchar_t val[MAX_PATH + 8];
+    DWORD sz = sizeof(val);
+    if (RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, APP_NAME, RRF_RT_REG_SZ, NULL, val, &sz) != ERROR_SUCCESS)
+        return FALSE;
+    return wcsstr(val, g_exePath) != NULL;
+}
+
+static void setStartup(BOOL on)
+{
+    HKEY k;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, RUN_KEY, 0, KEY_SET_VALUE, &k) != ERROR_SUCCESS) return;
+    if (on) {
+        wchar_t val[MAX_PATH + 8];
+        _snwprintf(val, MAX_PATH + 8, L"\"%s\"", g_exePath);
+        RegSetValueExW(k, APP_NAME, 0, REG_SZ, (const BYTE *)val, (DWORD)((wcslen(val) + 1) * sizeof(wchar_t)));
+    } else {
+        RegDeleteValueW(k, APP_NAME);
+    }
+    RegCloseKey(k);
+}
+#endif /* MOUSIGGLER_INSTALLED */
 
 /* ------------------------------------------------------------------ */
 /* Ligne de commande                                                   */
@@ -401,7 +504,13 @@ static void configTexts(HWND dlg)
     SetDlgItemTextW(dlg, IDC_LBL_TYPE, T(S_CFG_TYPE));
     SetDlgItemTextW(dlg, IDC_KEEPAWAKE, T(S_CFG_KEEPAWAKE));
     SetDlgItemTextW(dlg, IDC_KEYBOARD, T(S_CFG_KEYBOARD));
+#ifdef MOUSIGGLER_INSTALLED
+    SetDlgItemTextW(dlg, IDC_NOTE, T(S_CFG_NOTE_SAVED));
+    SetDlgItemTextW(dlg, IDC_STARTUP, T(S_CFG_STARTUP));
+    SetDlgItemTextW(dlg, IDC_SHOWWELCOME, T(S_CFG_SHOWWELCOME));
+#else
     SetDlgItemTextW(dlg, IDC_NOTE, T(S_CFG_NOTE));
+#endif
     SetDlgItemTextW(dlg, IDOK, T(S_BTN_OK));
     SetDlgItemTextW(dlg, IDCANCEL, T(S_BTN_CANCEL));
     speedLabel(dlg);
@@ -433,6 +542,10 @@ static INT_PTR CALLBACK optionsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
         configTexts(dlg);
         CheckDlgButton(dlg, IDC_KEEPAWAKE, g_set.keepAwake ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(dlg, IDC_KEYBOARD, g_set.keyboard ? BST_CHECKED : BST_UNCHECKED);
+#ifdef MOUSIGGLER_INSTALLED
+        CheckDlgButton(dlg, IDC_STARTUP, startupEnabled() ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(dlg, IDC_SHOWWELCOME, g_showWelcome ? BST_CHECKED : BST_UNCHECKED);
+#endif
         SetForegroundWindow(dlg);
         return TRUE;
     }
@@ -467,6 +580,12 @@ static INT_PTR CALLBACK optionsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
             g_set.moveType = clampi((int)SendDlgItemMessageW(dlg, IDC_TYPE, CB_GETCURSEL, 0, 0), 0, MOVE_COUNT - 1);
             g_set.keepAwake = IsDlgButtonChecked(dlg, IDC_KEEPAWAKE) == BST_CHECKED;
             g_set.keyboard = IsDlgButtonChecked(dlg, IDC_KEYBOARD) == BST_CHECKED;
+#ifdef MOUSIGGLER_INSTALLED
+            BOOL st = IsDlgButtonChecked(dlg, IDC_STARTUP) == BST_CHECKED;
+            if (st != startupEnabled()) setStartup(st);
+            g_showWelcome = IsDlgButtonChecked(dlg, IDC_SHOWWELCOME) == BST_CHECKED;
+            saveSettings();
+#endif
             applyKeepAwake();
             g_lastUserTick = GetTickCount64();
             EndDialog(dlg, IDOK);
@@ -501,8 +620,14 @@ static void showAbout(void)
     static BOOL open;
     if (open) return;
     open = TRUE;
-    wchar_t buf[2048];
-    _snwprintf(buf, 2048, T(S_ABOUT), APP_VERSION_W, APP_AUTHOR);
+    wchar_t buf[2048], tail[MAX_PATH + 256];
+    _snwprintf(buf, 2048, T(S_ABOUT), APP_VERSION_W, T(EDITION_TEXT), APP_AUTHOR);
+#ifdef MOUSIGGLER_INSTALLED
+    _snwprintf(tail, MAX_PATH + 256, T(S_ABOUT_INSTALLED), g_iniPath);
+#else
+    _snwprintf(tail, MAX_PATH + 256, L"%s", T(S_ABOUT_PORTABLE));
+#endif
+    wcsncat(buf, tail, 2047 - wcslen(buf));
     MSGBOXPARAMSW mb = { sizeof(mb) };
     mb.hwndOwner = g_wnd;
     mb.hInstance = g_inst;
@@ -647,6 +772,10 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
 {
     (void)prev; (void)cmd; (void)show;
     g_inst = inst;
+#ifdef MOUSIGGLER_INSTALLED
+    initPaths();
+    loadSettings();
+#endif
 
     HANDLE mutex = CreateMutexW(NULL, TRUE, L"Local\\Mousiggler.SingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
@@ -663,10 +792,19 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     g_icoTray = loadTrayIcon(IDI_TRAY);
     g_icoPaused = loadTrayIcon(IDI_PAUSED);
 
-    if (DialogBoxParamW(inst, MAKEINTRESOURCEW(IDD_WELCOME), NULL, welcomeProc, 0) != IDOK) {
+    BOOL showWelcome = TRUE;
+#ifdef MOUSIGGLER_INSTALLED
+    /* Édition installée : fenêtre d'accueil au premier lancement, ensuite seulement si demandé. */
+    showWelcome = g_showWelcome || !g_firstRunDone;
+#endif
+    if (showWelcome &&
+        DialogBoxParamW(inst, MAKEINTRESOURCEW(IDD_WELCOME), NULL, welcomeProc, 0) != IDOK) {
         CloseHandle(mutex);
         return 0;
     }
+#ifdef MOUSIGGLER_INSTALLED
+    if (!g_firstRunDone) { g_firstRunDone = 1; saveSettings(); }
+#endif
 
     WNDCLASSW wc = { 0 };
     wc.lpfnWndProc = wndProc;

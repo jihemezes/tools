@@ -1,8 +1,8 @@
 #pragma once
 
-#define APP_VERSION_STR  "0.4.0"
-#define APP_VERSION_W    L"0.4.0"
-#define APP_VERSION_RC   0,4,0,0
+#define APP_VERSION_STR  "0.5.0"
+#define APP_VERSION_W    L"0.5.0"
+#define APP_VERSION_RC   0,5,0,0
 
 #define IDI_APP          100
 #define IDI_TRAY         101
@@ -28,6 +28,8 @@
 #define IDC_LBL_SPEED    226
 #define IDC_LBL_TYPE     227
 #define IDC_NOTE         228
+#define IDC_STARTUP      229
+#define IDC_SHOWWELCOME  230
 
 #define IDD_WELCOME      300
 #define IDC_WELCOME_TITLE 301

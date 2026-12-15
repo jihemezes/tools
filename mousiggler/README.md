@@ -7,15 +7,28 @@ légèrement le curseur. Windows ne se met donc pas en veille, et Teams ou les a
 même genre ne vous passent pas en statut « absent ». Dès que vous reprenez la souris,
 il s'efface et vous laisse la main.
 
-- Un seul fichier `Mousiggler.exe`, à lancer d'un double-clic : aucune installation,
-  aucun droit administrateur, aucun paramètre à passer.
-- Vraiment portable : rien n'est écrit sur le PC, ni fichier de configuration, ni registre.
+Mousiggler existe en deux éditions, qui portent le même numéro de version :
+
+| | Édition portable | Édition installée |
+|---|---|---|
+| Paquet | `Mousiggler_Portable_vX.Y.Z.zip` (contient `Mousiggler.exe`) | `Mousiggler_Installer_vX.Y.Z.zip` (contient `Mousiggler_Setup_vX.Y.Z.exe`) |
+| Installation | aucune : double-clic sur l'exe | pour l'utilisateur courant, dans `%LOCALAPPDATA%\Programs\Mousiggler`, sans droits administrateur |
+| Réglages | perdus à la fermeture ; rien n'est écrit sur le PC (ni fichier, ni registre) | mémorisés dans `%APPDATA%\Mousiggler\Mousiggler.ini`, langue comprise |
+| Démarrer avec Windows | non | case à cocher dans l'installeur et dans Configuration (décochée par défaut) |
+| Fenêtre MOUSIGGLER au lancement | à chaque lancement | au premier lancement, puis seulement si « Afficher la fenêtre d'accueil au lancement » est cochée |
+| Raccourcis | — | menu Démarrer ; bureau en option (décoché par défaut) |
+| Désinstallation | supprimer l'exe | « Applications installées » de Windows ; retire aussi les réglages et le démarrage automatique |
+
+Points communs : aucun droit administrateur, aucun paramètre à passer.
 - Interface en 5 langues : anglais (langue par défaut), français, espagnol, italien et allemand.
 
 ## Téléchargement
 
 La dernière version se trouve dans les [Releases du dépôt](https://github.com/jihemezes/tools/releases?q=mousiggler) :
-téléchargez `Mousiggler-vX.Y.Z.zip`, décompressez-le, puis double-cliquez sur `Mousiggler.exe`.
+
+- **portable** : téléchargez `Mousiggler_Portable_vX.Y.Z.zip`, décompressez-le, puis double-cliquez sur `Mousiggler.exe` ;
+- **installée** : téléchargez `Mousiggler_Installer_vX.Y.Z.zip`, décompressez-le, puis lancez `Mousiggler_Setup_vX.Y.Z.exe`. L'installeur propose les 5 langues ;
+  la langue choisie devient celle de l'application.
 
 ## Lancement
 
@@ -63,10 +76,13 @@ le compteur d'inactivité de Windows utilisé par Teams. En complément, l'optio
 | Empêcher aussi la mise en veille via Windows | coché | |
 | Considérer le clavier comme une activité | coché | |
 
+L'édition installée ajoute deux cases : « Lancer Mousiggler au démarrage de Windows » (décochée par défaut)
+et « Afficher la fenêtre d'accueil au lancement » (décochée par défaut).
+
 Le changement de langue s'applique tout de suite à la fenêtre, pour aperçu ; il est validé par OK
-et annulé par Annuler. Les valeurs par défaut sont intégrées dans l'exe. Ce que vous changez dans la fenêtre
-Configuration vaut jusqu'à la fermeture de Mousiggler. Au lancement suivant, les valeurs
-par défaut reviennent.
+et annulé par Annuler. Les valeurs par défaut sont intégrées dans l'exe. Dans l'édition portable,
+ce que vous changez vaut jusqu'à la fermeture de Mousiggler ; au lancement suivant, les valeurs
+par défaut reviennent. Dans l'édition installée, les réglages sont enregistrés.
 
 ## Ligne de commande (facultatif)
 
@@ -80,7 +96,7 @@ Mousiggler.exe /idle 30 /amp 10 /speed 7 /type hv /lang fr /pause
 
 ## Premier lancement sur un PC
 
-L'exe n'est pas signé : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ».
+Les exe ne sont pas signés : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ».
 Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
 
 ## Traductions
@@ -93,7 +109,16 @@ Depuis Linux (ou WSL) avec MinGW-w64 :
 
 ```
 sudo apt install gcc-mingw-w64-x86-64
-./build.sh          # produit build/Mousiggler.exe
+./build.sh   # produit build/portable/Mousiggler.exe et build/installed/Mousiggler.exe
+```
+
+Les deux éditions viennent du même code : l'édition installée est compilée avec `-DMOUSIGGLER_INSTALLED`.
+
+L'installeur se construit sous Windows avec [Inno Setup 6](https://jrsoftware.org/isinfo.php),
+après `build.sh` :
+
+```
+ISCC.exe /DAppVersion=X.Y.Z installer\mousiggler.iss   # produit build\Mousiggler_Setup_vX.Y.Z.exe
 ```
 
 Les icônes sont découpées dans `res/source-icons.png` par `tools/make_icons.py` (Python + Pillow) :
@@ -110,8 +135,9 @@ python3 tools/make_icons.py res/source-icons.png res
 3. Dans l'onglet **Actions** du dépôt, ouvrir « Mousiggler release » et cliquer sur **Run workflow**
    (ou pousser un tag `mousiggler-vX.Y.Z`).
 
-Le workflow compile l'exe, crée le zip et publie la Release `mousiggler-vX.Y.Z`, avec la section
-correspondante du CHANGELOG comme notes de version.
+Le workflow compile les deux éditions, crée `Mousiggler_Portable_vX.Y.Z.zip` et `Mousiggler_Installer_vX.Y.Z.zip`, et publie la Release
+`mousiggler-vX.Y.Z` avec la section correspondante du CHANGELOG comme notes de version.
+Sur une pull request, il compile seulement, pour vérifier que tout se construit.
 
 ## Crédits
 
