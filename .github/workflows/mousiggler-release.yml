@@ -1,0 +1,60 @@
+# Compile Mousiggler et publie l'exe dans une Release GitHub.
+# Déclenchement :
+#  - en poussant un tag « mousiggler-vX.Y.Z » ;
+#  - ou à la main : onglet Actions > « Mousiggler release » > Run workflow.
+# La version est lue dans mousiggler/src/resource.h (APP_VERSION_STR).
+name: Mousiggler release
+
+on:
+  push:
+    tags: ["mousiggler-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip
+
+      - name: Lire la version
+        id: ver
+        run: |
+          v=$(sed -n 's/^#define APP_VERSION_STR *"\(.*\)"/\1/p' mousiggler/src/resource.h)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "mousiggler-v$v" ]; then
+            echo "::error::Le tag ${GITHUB_REF_NAME} ne correspond pas à la version $v de resource.h"; exit 1
+          fi
+
+      - name: Compiler
+        run: ./mousiggler/build.sh
+
+      - name: Préparer le zip
+        run: |
+          d=Mousiggler-v${{ steps.ver.outputs.version }}
+          mkdir "$d"
+          cp mousiggler/build/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md "$d/"
+          zip -r "$d.zip" "$d"
+
+      - name: Notes de version (section du CHANGELOG)
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          awk -v v="$v" '$0 ~ "^## "v" " {p=1; next} /^## / {p=0} p' mousiggler/CHANGELOG.md > notes.md
+          printf '\n---\nDécompressez le zip, puis double-cliquez sur `Mousiggler.exe` : aucune installation, aucun droit administrateur.\nL'"'"'exe n'"'"'est pas signé : si SmartScreen s'"'"'affiche, cliquez sur « Informations complémentaires », puis « Exécuter quand même ».\n' >> notes.md
+
+      - name: Publier la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          tag=mousiggler-v$v
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "Mousiggler-v$v.zip" --clobber
+          else
+            gh release create "$tag" "Mousiggler-v$v.zip" --title "Mousiggler v$v" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
