@@ -1,4 +1,14 @@
 /*
+ * Mousiggler
+ * Copyright (C) 2026 Jean-Michel EZES
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
+ * selon les termes de la GNU General Public License publiée par la Free Software
+ * Foundation, version 3 de la licence ou (à votre choix) toute version ultérieure.
+ * Il est distribué SANS AUCUNE GARANTIE. Voir le fichier LICENSE.
+ */
+/*
  * Textes de l'interface, en 5 langues. L'anglais est la langue par défaut.
  * Pour ajouter une langue : ajouter une entrée à LANG_*, LANG_CODES, LANG_NAMES
  * et une colonne complète à STRINGS.
@@ -23,6 +33,7 @@ enum {
     S_WELCOME, S_ABOUT_TITLE, S_ABOUT, S_ALREADY, S_HELP,
     S_CFG_STARTUP, S_CFG_SHOWWELCOME, S_CFG_NOTE_SAVED,
     S_EDITION_PORTABLE, S_EDITION_INSTALLED, S_ABOUT_PORTABLE, S_ABOUT_INSTALLED,
+    S_ABOUT_LICENSE,
     S_COUNT
 };
 
@@ -255,4 +266,10 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
     L"Los ajustes se guardan en:\n%s",
     L"Le impostazioni sono salvate in:\n%s",
     L"Die Einstellungen werden gespeichert in:\n%s" },
+/* S_ABOUT_LICENSE */ {
+    L"\n\nFree software under the GNU GPL v3 license, with no warranty.\nSource code: https://github.com/jihemezes/tools",
+    L"\n\nLogiciel libre sous licence GNU GPL v3, sans aucune garantie.\nCode source : https://github.com/jihemezes/tools",
+    L"\n\nSoftware libre bajo la licencia GNU GPL v3, sin ninguna garantía.\nCódigo fuente: https://github.com/jihemezes/tools",
+    L"\n\nSoftware libero con licenza GNU GPL v3, senza alcuna garanzia.\nCodice sorgente: https://github.com/jihemezes/tools",
+    L"\n\nFreie Software unter der Lizenz GNU GPL v3, ohne jede Gewährleistung.\nQuellcode: https://github.com/jihemezes/tools" },
 };

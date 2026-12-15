@@ -1,3 +1,4 @@
+; Mousiggler - Copyright (C) 2026 Jean-Michel EZES - SPDX-License-Identifier: GPL-3.0-or-later
 ; Installeur de l'édition installée de Mousiggler (Inno Setup 6).
 ; Compilation : ISCC.exe /DAppVersion=X.Y.Z installer\mousiggler.iss
 ; Entrée : build\installed\Mousiggler.exe   Sortie : build\Mousiggler_Setup_vX.Y.Z.exe
@@ -26,6 +27,8 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 SetupIconFile=..\res\app.ico
+LicenseFile=..\LICENSE
+AppCopyright=Copyright (C) 2026 Jean-Michel EZES - GNU GPL v3
 OutputDir=..\build
 OutputBaseFilename=Mousiggler_Setup_v{#AppVersion}
 Compression=lzma2
@@ -67,6 +70,7 @@ Name: "startup"; Description: "{cm:StartupTask}"; GroupDescription: "{cm:OtherTa
 Source: "..\build\installed\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
