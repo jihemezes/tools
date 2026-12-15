@@ -1,0 +1,85 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+/* La première icône (ID le plus bas) est celle de l'exe dans l'Explorateur. */
+IDI_APP    ICON "../res/app.ico"
+IDI_TRAY   ICON "../res/tray.ico"
+IDI_PAUSED ICON "../res/paused.ico"
+
+/* Les textes sont posés à l'exécution selon la langue choisie (voir lang.h). */
+IDD_OPTIONS DIALOGEX 0, 0, 320, 210
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+CAPTION "Mousiggler"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    LTEXT           "", IDC_LBL_LANG, 10, 12, 156, 10
+    COMBOBOX        IDC_LANG, 170, 10, 140, 80, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+
+    LTEXT           "", IDC_LBL_IDLE, 10, 34, 156, 10
+    EDITTEXT        IDC_IDLE_EDIT, 170, 32, 44, 13, ES_NUMBER | ES_RIGHT
+    CONTROL         "", IDC_IDLE_SPIN, UPDOWN_CLASS, UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS, 214, 32, 10, 13
+    LTEXT           "", IDC_LBL_SECONDS, 222, 34, 92, 10
+
+    LTEXT           "", IDC_LBL_ZONE, 10, 54, 156, 10
+    EDITTEXT        IDC_AMP_EDIT, 170, 52, 44, 13, ES_NUMBER | ES_RIGHT
+    CONTROL         "", IDC_AMP_SPIN, UPDOWN_CLASS, UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS, 214, 52, 10, 13
+    LTEXT           "", IDC_LBL_PIXELS, 222, 54, 92, 10
+
+    LTEXT           "", IDC_LBL_SPEED, 10, 76, 156, 10
+    CONTROL         "", IDC_SPEED, TRACKBAR_CLASS, TBS_AUTOTICKS | TBS_HORZ | WS_TABSTOP, 166, 72, 90, 18
+    LTEXT           "", IDC_SPEED_LABEL, 258, 76, 56, 10
+
+    LTEXT           "", IDC_LBL_TYPE, 10, 100, 156, 10
+    COMBOBOX        IDC_TYPE, 170, 98, 140, 80, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+
+    AUTOCHECKBOX    "", IDC_KEEPAWAKE, 10, 120, 300, 12
+    AUTOCHECKBOX    "", IDC_KEYBOARD, 10, 134, 300, 12
+
+    LTEXT           "", IDC_NOTE, 10, 154, 300, 28
+
+    DEFPUSHBUTTON   "OK", IDOK, 206, 188, 50, 14
+    PUSHBUTTON      "", IDCANCEL, 260, 188, 50, 14
+END
+
+IDD_WELCOME DIALOGEX 0, 0, 300, 192
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST | WS_EX_APPWINDOW
+CAPTION "MOUSIGGLER"
+FONT 9, "Segoe UI", 400, 0, 1
+BEGIN
+    ICON            IDI_APP, IDC_WELCOME_ICON, 12, 12, 32, 32
+    LTEXT           "MOUSIGGLER", IDC_WELCOME_TITLE, 52, 14, 236, 20
+    LTEXT           "", IDC_WELCOME_TEXT, 52, 38, 238, 124
+    DEFPUSHBUTTON   "OK", IDOK, 186, 170, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 242, 170, 50, 14
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION APP_VERSION_RC
+PRODUCTVERSION APP_VERSION_RC
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Mousiggler - mouse activity simulator"
+            VALUE "FileVersion", APP_VERSION_STR
+            VALUE "ProductName", "Mousiggler"
+            VALUE "CompanyName", "Jean-Michel EZES"
+            VALUE "LegalCopyright", "© 2026 Jean-Michel EZES"
+            VALUE "ProductVersion", APP_VERSION_STR
+            VALUE "OriginalFilename", "Mousiggler.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
