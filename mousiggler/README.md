@@ -1,4 +1,6 @@
-# Mousiggler
+<p align="center"><img src="res/app.png" width="128" alt="Icône de Mousiggler"></p>
+
+<h1 align="center">Mousiggler</h1>
 
 Mousiggler est un petit utilitaire Windows portable. Quand la souris reste immobile, il déplace
 légèrement le curseur. Windows ne se met donc pas en veille, et Teams ou les applications du
@@ -9,6 +11,11 @@ il s'efface et vous laisse la main.
   aucun droit administrateur, aucun paramètre à passer.
 - Vraiment portable : rien n'est écrit sur le PC, ni fichier de configuration, ni registre.
 - Interface en 5 langues : anglais (langue par défaut), français, espagnol, italien et allemand.
+
+## Téléchargement
+
+La dernière version se trouve dans les [Releases du dépôt](https://github.com/jihemezes/tools/releases?q=mousiggler) :
+téléchargez `Mousiggler-vX.Y.Z.zip`, décompressez-le, puis double-cliquez sur `Mousiggler.exe`.
 
 ## Lancement
 
@@ -94,6 +101,17 @@ Les icônes sont découpées dans `res/source-icons.png` par `tools/make_icons.p
 ```
 python3 tools/make_icons.py res/source-icons.png res
 ```
+
+## Publier une nouvelle version
+
+1. Mettre à jour `APP_VERSION_STR`, `APP_VERSION_W` et `APP_VERSION_RC` dans `src/resource.h`,
+   la version dans `src/app.manifest`, et ajouter une section `## X.Y.Z` dans `CHANGELOG.md`.
+2. Fusionner ces changements sur `main`.
+3. Dans l'onglet **Actions** du dépôt, ouvrir « Mousiggler release » et cliquer sur **Run workflow**
+   (ou pousser un tag `mousiggler-vX.Y.Z`).
+
+Le workflow compile l'exe, crée le zip et publie la Release `mousiggler-vX.Y.Z`, avec la section
+correspondante du CHANGELOG comme notes de version.
 
 ## Crédits
 
