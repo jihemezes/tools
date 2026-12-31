@@ -10,7 +10,7 @@
  */
 /*
  * Mousiggler - simule l'utilisation de la souris pour empêcher la mise en veille
- * et les statuts « absent » (Teams, etc.).
+ * et le verrouillage de l'écran.
  *
  * Win32 pur, sans dépendance. Exe portable, aucun droit administrateur requis.
  */
@@ -76,10 +76,20 @@ static Settings g_set = { 10, 20, 5, MOVE_RANDOM, 1, 1 };
 /*
  * Deux éditions sont compilées à partir de ce fichier :
  *  - portable (défaut) : rien n'est lu ni écrit sur le disque ou dans le registre ;
+ *  - Store (MOUSIGGLER_STORE) : comme l'édition installée, mais le démarrage avec Windows
+ *    passe par la tâche de démarrage du paquet MSIX (Paramètres > Applications > Démarrage) ;
  *  - installée (MOUSIGGLER_INSTALLED) : réglages mémorisés dans %APPDATA%\Mousiggler,
  *    démarrage avec Windows possible, fenêtre d'accueil facultative.
  */
-#ifdef MOUSIGGLER_INSTALLED
+#ifdef MOUSIGGLER_STORE              /* édition Microsoft Store (paquet MSIX) */
+#ifndef MOUSIGGLER_INSTALLED
+#define MOUSIGGLER_INSTALLED             /* elle reprend le comportement de l'édition installée */
+#endif
+#endif
+
+#if defined(MOUSIGGLER_STORE)
+#define EDITION_TEXT S_EDITION_STORE
+#elif defined(MOUSIGGLER_INSTALLED)
 #define EDITION_TEXT S_EDITION_INSTALLED
 #else
 #define EDITION_TEXT S_EDITION_PORTABLE
@@ -179,6 +189,12 @@ static void saveSettings(void)
     WritePrivateProfileStringW(INI_SECTION, L"Language", LANG_CODES[g_lang], g_iniPath);
 }
 
+#ifdef MOUSIGGLER_STORE
+/* Dans un paquet MSIX, la clé Run n'est pas utilisée : la tâche de démarrage est déclarée
+   dans le manifeste et l'utilisateur l'active dans Paramètres > Applications > Démarrage. */
+static BOOL startupEnabled(void) { return FALSE; }
+static void setStartup(BOOL on) { (void)on; }
+#else
 static BOOL startupEnabled(void)
 {
     wchar_t val[MAX_PATH + 8];
@@ -201,6 +217,7 @@ static void setStartup(BOOL on)
     }
     RegCloseKey(k);
 }
+#endif /* !MOUSIGGLER_STORE */
 #endif /* MOUSIGGLER_INSTALLED */
 
 /* ------------------------------------------------------------------ */
@@ -515,7 +532,16 @@ static void configTexts(HWND dlg)
     SetDlgItemTextW(dlg, IDC_KEEPAWAKE, T(S_CFG_KEEPAWAKE));
     SetDlgItemTextW(dlg, IDC_KEYBOARD, T(S_CFG_KEYBOARD));
 #ifdef MOUSIGGLER_INSTALLED
+#ifdef MOUSIGGLER_STORE
+    {
+        wchar_t note[512];
+        _snwprintf(note, 512, L"%s\n%s", T(S_CFG_NOTE_SAVED), T(S_CFG_STARTUP_STORE));
+        SetDlgItemTextW(dlg, IDC_NOTE, note);
+        ShowWindow(GetDlgItem(dlg, IDC_STARTUP), SW_HIDE);
+    }
+#else
     SetDlgItemTextW(dlg, IDC_NOTE, T(S_CFG_NOTE_SAVED));
+#endif
     SetDlgItemTextW(dlg, IDC_STARTUP, T(S_CFG_STARTUP));
     SetDlgItemTextW(dlg, IDC_SHOWWELCOME, T(S_CFG_SHOWWELCOME));
 #else
@@ -704,7 +730,9 @@ static void showMenu(void)
     AppendMenuW(m, MF_STRING | (g_paused ? MF_CHECKED : 0), IDM_PAUSE, T(g_paused ? S_MENU_RESUME : S_MENU_PAUSE));
     AppendMenuW(m, MF_STRING, IDM_OPTIONS, T(S_MENU_CONFIG));
     AppendMenuW(m, MF_STRING, IDM_ABOUT, T(S_MENU_ABOUT));
+#ifndef MOUSIGGLER_STORE
     AppendMenuW(m, MF_STRING, IDM_KOFI, T(S_MENU_KOFI));
+#endif
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     AppendMenuW(m, MF_STRING, IDM_STOP, T(S_MENU_STOP));
 

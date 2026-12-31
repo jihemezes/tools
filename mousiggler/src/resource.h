@@ -10,9 +10,9 @@
  */
 #pragma once
 
-#define APP_VERSION_STR  "0.5.1"
-#define APP_VERSION_W    L"0.5.1"
-#define APP_VERSION_RC   0,5,1,0
+#define APP_VERSION_STR  "0.6.0"
+#define APP_VERSION_W    L"0.6.0"
+#define APP_VERSION_RC   0,6,0,0
 
 #define IDI_APP          100
 #define IDI_TRAY         101

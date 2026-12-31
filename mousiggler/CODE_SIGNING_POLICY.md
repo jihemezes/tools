@@ -17,6 +17,9 @@ Every file published in a Mousiggler GitHub Release:
 - `Mousiggler.exe`, installed edition, and its installer `Mousiggler_Setup_vX.Y.Z.exe`
   (inside `Mousiggler_Installer_vX.Y.Z.zip`).
 
+The Microsoft Store edition (MSIX package) is not signed through SignPath: it is signed by
+Microsoft when published in the Microsoft Store.
+
 No third-party binaries are shipped: Mousiggler only links against Windows system libraries.
 The installer is produced by [Inno Setup](https://jrsoftware.org/isinfo.php).
 
@@ -44,6 +47,8 @@ and match the release tag `mousiggler-vX.Y.Z`.
 All team members use multi-factor authentication on GitHub and SignPath.
 
 ## Privacy policy
+
+Full text: [PRIVACY.md](PRIVACY.md).
 
 This program will not transfer any information to other networked systems unless specifically
 requested by the user or the person installing or operating it.
