@@ -2,24 +2,25 @@
 
 <h1 align="center">Mousiggler</h1>
 
-Mousiggler est un petit utilitaire Windows portable. Quand la souris reste immobile, il déplace
-légèrement le curseur. Windows ne se met donc pas en veille, et Teams ou les applications du
-même genre ne vous passent pas en statut « absent ». Dès que vous reprenez la souris,
-il s'efface et vous laisse la main.
+Mousiggler est un petit utilitaire Windows qui garde l'ordinateur éveillé. Quand la souris reste
+immobile, il déplace légèrement le curseur : Windows ne se met pas en veille et ne verrouille pas
+l'écran pendant une lecture, une présentation, un long téléchargement ou une compilation.
+Dès que vous reprenez la souris, il s'efface et vous laisse la main.
 
-Mousiggler existe en deux éditions, qui portent le même numéro de version :
+Mousiggler existe en trois éditions, qui portent le même numéro de version :
 
-| | Édition portable | Édition installée |
-|---|---|---|
-| Paquet | `Mousiggler_Portable_vX.Y.Z.zip` (contient `Mousiggler.exe`) | `Mousiggler_Installer_vX.Y.Z.zip` (contient `Mousiggler_Setup_vX.Y.Z.exe`) |
-| Installation | aucune : double-clic sur l'exe | pour l'utilisateur courant, dans `%LOCALAPPDATA%\Programs\Mousiggler`, sans droits administrateur |
-| Réglages | perdus à la fermeture ; rien n'est écrit sur le PC (ni fichier, ni registre) | mémorisés dans `%APPDATA%\Mousiggler\Mousiggler.ini`, langue comprise |
-| Démarrer avec Windows | non | case à cocher dans l'installeur et dans Configuration (décochée par défaut) |
-| Fenêtre MOUSIGGLER au lancement | à chaque lancement | au premier lancement, puis seulement si « Afficher la fenêtre d'accueil au lancement » est cochée |
-| Raccourcis | — | menu Démarrer ; bureau en option (décoché par défaut) |
-| Désinstallation | supprimer l'exe | « Applications installées » de Windows ; retire aussi les réglages et le démarrage automatique |
+| | Édition portable | Édition installée | Édition Microsoft Store |
+|---|---|---|---|
+| Paquet | `Mousiggler_Portable_vX.Y.Z.zip` (contient `Mousiggler.exe`) | `Mousiggler_Installer_vX.Y.Z.zip` (contient `Mousiggler_Setup_vX.Y.Z.exe`) | Microsoft Store (paquet MSIX signé par Microsoft) |
+| Installation | aucune : double-clic sur l'exe | pour l'utilisateur courant, dans `%LOCALAPPDATA%\Programs\Mousiggler`, sans droits administrateur | depuis le Microsoft Store |
+| Réglages | perdus à la fermeture ; rien n'est écrit sur le PC (ni fichier, ni registre) | mémorisés dans `%APPDATA%\Mousiggler\Mousiggler.ini`, langue comprise | mémorisés localement, langue comprise |
+| Démarrer avec Windows | non | case à cocher dans l'installeur et dans Configuration (décochée par défaut) | Paramètres Windows > Applications > Démarrage (désactivé par défaut) |
+| Fenêtre MOUSIGGLER au lancement | à chaque lancement | au premier lancement, puis seulement si « Afficher la fenêtre d'accueil au lancement » est cochée | comme l'édition installée |
+| Raccourcis | — | menu Démarrer ; bureau en option (décoché par défaut) | menu Démarrer |
+| Désinstallation | supprimer l'exe | « Applications installées » de Windows ; retire aussi les réglages et le démarrage automatique | « Applications installées » de Windows |
 
-Points communs : aucun droit administrateur, aucun paramètre à passer.
+Points communs : aucun droit administrateur, aucun paramètre à passer. L'édition Microsoft Store
+n'affiche pas l'entrée de menu Ko-fi, et elle est signée par Microsoft : aucune alerte SmartScreen.
 - Interface en 5 langues : anglais (langue par défaut), français, espagnol, italien et allemand.
 
 ## Téléchargement
@@ -61,7 +62,7 @@ Survolez l'icône pour voir l'état : en attente (avec le compte à rebours), mo
 3. Dès que vous touchez la souris (ou le clavier, si l'option est cochée), les mouvements s'arrêtent.
 
 Les mouvements sont envoyés comme de vraies entrées souris (`SendInput`), ce qui remet à zéro
-le compteur d'inactivité de Windows utilisé par Teams. En complément, l'option
+le compteur d'inactivité de Windows. En complément, l'option
 « Empêcher aussi la mise en veille via Windows » appelle `SetThreadExecutionState`.
 
 ## Configuration
@@ -112,7 +113,9 @@ sudo apt install gcc-mingw-w64-x86-64
 ./build.sh   # produit build/portable/Mousiggler.exe et build/installed/Mousiggler.exe
 ```
 
-Les deux éditions viennent du même code : l'édition installée est compilée avec `-DMOUSIGGLER_INSTALLED`.
+Les trois éditions viennent du même code : l'édition installée est compilée avec `-DMOUSIGGLER_INSTALLED`,
+l'édition Store avec `-DMOUSIGGLER_STORE`. Le paquet MSIX (`store/AppxManifest.xml` et `store/Assets`)
+est construit par le workflow avec `makeappx` (Windows SDK) ; il n'est pas signé, le Store s'en charge.
 
 L'installeur se construit sous Windows avec [Inno Setup 6](https://jrsoftware.org/isinfo.php),
 après `build.sh` :
@@ -139,6 +142,10 @@ Le workflow compile les deux éditions, crée `Mousiggler_Portable_vX.Y.Z.zip` e
 `mousiggler-vX.Y.Z` avec la section correspondante du CHANGELOG comme notes de version.
 Sur une pull request, il compile seulement, pour vérifier que tout se construit.
 
+## Confidentialité
+
+Mousiggler ne collecte et ne transmet aucune donnée : voir la [politique de confidentialité](PRIVACY.md).
+
 ## Licence
 
 Mousiggler est un logiciel libre, distribué sous licence
@@ -146,10 +153,9 @@ Mousiggler est un logiciel libre, distribué sous licence
 l'étudier, le modifier et le redistribuer, à condition que les versions redistribuées
 restent sous la même licence, avec leur code source. Il est fourni sans aucune garantie.
 
-## Signature du code et confidentialité
+## Signature du code
 
-Voir la [politique de signature du code (Code signing policy)](CODE_SIGNING_POLICY.md),
-qui décrit aussi la politique de confidentialité : Mousiggler n'établit aucune connexion réseau.
+Voir la [politique de signature du code (Code signing policy)](CODE_SIGNING_POLICY.md).
 
 ## Crédits
 

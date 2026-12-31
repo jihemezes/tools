@@ -33,7 +33,7 @@ enum {
     S_WELCOME, S_ABOUT_TITLE, S_ABOUT, S_ALREADY, S_HELP,
     S_CFG_STARTUP, S_CFG_SHOWWELCOME, S_CFG_NOTE_SAVED,
     S_EDITION_PORTABLE, S_EDITION_INSTALLED, S_ABOUT_PORTABLE, S_ABOUT_INSTALLED,
-    S_ABOUT_LICENSE,
+    S_ABOUT_LICENSE, S_EDITION_STORE, S_CFG_STARTUP_STORE,
     S_COUNT
 };
 
@@ -120,15 +120,15 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
 
 /* S_WELCOME (%d = secondes) */ {
     L"Mousiggler will keep watch in the background.\n\n"
-    L"When the mouse stays still for %d seconds, it gently moves the pointer to prevent sleep mode "
-    L"and the \"away\" status (Teams...). Movement stops as soon as you use the mouse again.\n\n"
+    L"When the mouse stays still for %d seconds, it gently moves the pointer so that the computer "
+    L"does not go to sleep or lock the screen. Movement stops as soon as you use the mouse again.\n\n"
     L"You will then find it in the notification area, next to the clock: click its icon for "
     L"Pause, Settings, About or Stop.\n\n"
     L"OK to start Mousiggler, Cancel to close it.",
 
     L"Mousiggler va veiller en arrière-plan.\n\n"
     L"Quand la souris reste immobile %d secondes, il déplace légèrement le curseur "
-    L"pour empêcher la mise en veille et le statut « absent » (Teams...). "
+    L"pour empêcher la mise en veille et le verrouillage de l'écran. "
     L"Les mouvements s'arrêtent dès que vous reprenez la souris.\n\n"
     L"Il se trouve ensuite dans la zone de notification, près de l'horloge : "
     L"cliquez sur son icône pour Pause, Configuration, À propos ou Stop.\n\n"
@@ -136,21 +136,21 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
 
     L"Mousiggler vigilará en segundo plano.\n\n"
     L"Cuando el ratón queda inmóvil %d segundos, mueve ligeramente el puntero para impedir "
-    L"la suspensión y el estado «ausente» (Teams...). El movimiento se detiene en cuanto vuelve a usar el ratón.\n\n"
+    L"la suspensión y el bloqueo de la pantalla. El movimiento se detiene en cuanto vuelve a usar el ratón.\n\n"
     L"Después lo encontrará en el área de notificación, junto al reloj: haga clic en su icono para "
     L"Pausa, Configuración, Acerca de o Detener.\n\n"
     L"Aceptar para iniciar Mousiggler, Cancelar para cerrarlo.",
 
     L"Mousiggler resterà attivo in background.\n\n"
     L"Quando il mouse resta fermo per %d secondi, sposta leggermente il puntatore per impedire "
-    L"la sospensione e lo stato «assente» (Teams...). Il movimento si ferma non appena riprende il mouse.\n\n"
+    L"la sospensione e il blocco dello schermo. Il movimento si ferma non appena riprende il mouse.\n\n"
     L"Lo troverà poi nell'area di notifica, accanto all'orologio: clicchi sulla sua icona per "
     L"Pausa, Impostazioni, Informazioni o Stop.\n\n"
     L"OK per avviare Mousiggler, Annulla per chiuderlo.",
 
     L"Mousiggler wacht im Hintergrund.\n\n"
     L"Bleibt die Maus %d Sekunden lang unbewegt, bewegt es den Mauszeiger leicht, um den Energiesparmodus "
-    L"und den Status „Abwesend“ (Teams...) zu verhindern. Sobald Sie die Maus wieder benutzen, stoppt die Bewegung.\n\n"
+    L"und die Bildschirmsperre zu verhindern. Sobald Sie die Maus wieder benutzen, stoppt die Bewegung.\n\n"
     L"Sie finden es dann im Infobereich neben der Uhr: Klicken Sie auf das Symbol für "
     L"Pause, Einstellungen, Über oder Stopp.\n\n"
     L"OK startet Mousiggler, Abbrechen schließt es." },
@@ -160,27 +160,27 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
     L"Informazioni su Mousiggler", L"Über Mousiggler" },
 /* S_ABOUT (%s = version, %s = édition, %s = auteur) */ {
     L"Mousiggler %s (%s)\nCreated by %s\n\n"
-    L"Gently moves the pointer when the mouse is idle, to prevent sleep mode and the \"away\" status.\n"
+    L"Gently moves the pointer when the mouse is idle, so that the computer does not go to sleep or lock the screen.\n"
     L"Movement stops as soon as you use the mouse again.\n\n"
     L"Click the icon in the notification area for Pause, Settings, About, Ko-fi and Stop.\n\n",
 
     L"Mousiggler %s (%s)\nCréé par %s\n\n"
-    L"Fait bouger légèrement le curseur quand la souris n'est plus utilisée, pour empêcher la mise en veille et le statut « absent ».\n"
+    L"Fait bouger légèrement le curseur quand la souris n'est plus utilisée, pour empêcher la mise en veille et le verrouillage de l'écran.\n"
     L"Les mouvements s'arrêtent dès que vous reprenez la souris.\n\n"
     L"Clic sur l'icône de la zone de notification : Pause, Configuration, À propos, Ko-fi et Stop.\n\n",
 
     L"Mousiggler %s (%s)\nCreado por %s\n\n"
-    L"Mueve ligeramente el puntero cuando el ratón está inactivo, para impedir la suspensión y el estado «ausente».\n"
+    L"Mueve ligeramente el puntero cuando el ratón está inactivo, para impedir la suspensión y el bloqueo de la pantalla.\n"
     L"El movimiento se detiene en cuanto vuelve a usar el ratón.\n\n"
     L"Haga clic en el icono del área de notificación: Pausa, Configuración, Acerca de, Ko-fi y Detener.\n\n",
 
     L"Mousiggler %s (%s)\nCreato da %s\n\n"
-    L"Sposta leggermente il puntatore quando il mouse è inattivo, per impedire la sospensione e lo stato «assente».\n"
+    L"Sposta leggermente il puntatore quando il mouse è inattivo, per impedire la sospensione e il blocco dello schermo.\n"
     L"Il movimento si ferma non appena riprende il mouse.\n\n"
     L"Clicchi sull'icona nell'area di notifica: Pausa, Impostazioni, Informazioni, Ko-fi e Stop.\n\n",
 
     L"Mousiggler %s (%s)\nErstellt von %s\n\n"
-    L"Bewegt den Mauszeiger leicht, wenn die Maus nicht benutzt wird, um den Energiesparmodus und den Status „Abwesend“ zu verhindern.\n"
+    L"Bewegt den Mauszeiger leicht, wenn die Maus nicht benutzt wird, um den Energiesparmodus und die Bildschirmsperre zu verhindern.\n"
     L"Sobald Sie die Maus wieder benutzen, stoppt die Bewegung.\n\n"
     L"Klicken Sie auf das Symbol im Infobereich: Pause, Einstellungen, Über, Ko-fi und Stopp.\n\n" },
 
@@ -272,4 +272,13 @@ static const wchar_t *STRINGS[S_COUNT][LANG_COUNT] = {
     L"\n\nSoftware libre bajo la licencia GNU GPL v3, sin ninguna garantía.\nCódigo fuente: https://github.com/jihemezes/tools",
     L"\n\nSoftware libero con licenza GNU GPL v3, senza alcuna garanzia.\nCodice sorgente: https://github.com/jihemezes/tools",
     L"\n\nFreie Software unter der Lizenz GNU GPL v3, ohne jede Gewährleistung.\nQuellcode: https://github.com/jihemezes/tools" },
+/* S_EDITION_STORE */ {
+    L"Microsoft Store edition", L"édition Microsoft Store", L"edición Microsoft Store",
+    L"edizione Microsoft Store", L"Microsoft Store-Edition" },
+/* S_CFG_STARTUP_STORE */ {
+    L"To start Mousiggler with Windows: Windows Settings > Apps > Startup.",
+    L"Pour lancer Mousiggler avec Windows : Paramètres Windows > Applications > Démarrage.",
+    L"Para iniciar Mousiggler con Windows: Configuración de Windows > Aplicaciones > Inicio.",
+    L"Per avviare Mousiggler con Windows: Impostazioni di Windows > App > Avvio.",
+    L"Mousiggler mit Windows starten: Windows-Einstellungen > Apps > Autostart." },
 };

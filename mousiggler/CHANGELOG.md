@@ -1,9 +1,12 @@
 # Historique des versions
 
-## 0.5.1 (15/12/2026)
+## 0.6.0 (31/12/2026)
+- Nouvelle **édition Microsoft Store** (paquet MSIX `Mousiggler_Store_vX.Y.Z.msix`, signé par Microsoft
+  à la publication) : réglages mémorisés, démarrage avec Windows via Paramètres > Applications > Démarrage.
 - Licence GNU GPL v3 : fichier LICENSE, mention dans « À propos », dans les propriétés de l'exe
   et page de licence dans l'installeur.
-- Politique de signature du code et de confidentialité (`CODE_SIGNING_POLICY.md`).
+- Politique de confidentialité (`PRIVACY.md`) et politique de signature du code (`CODE_SIGNING_POLICY.md`).
+- Textes recentrés sur l'usage anti-veille (mise en veille et verrouillage de l'écran).
 - Workflow prêt pour la signature SignPath (inactive tant que SignPath n'est pas configuré).
 
 ## 0.5.0 (15/12/2026)

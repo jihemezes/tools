@@ -1,4 +1,7 @@
 #pragma code_page(65001)
+#if defined(MOUSIGGLER_STORE) && !defined(MOUSIGGLER_INSTALLED)
+#define MOUSIGGLER_INSTALLED
+#endif
 // Mousiggler - Copyright (C) 2026 Jean-Michel EZES - SPDX-License-Identifier: GPL-3.0-or-later
 #include <windows.h>
 #include <commctrl.h>
@@ -13,7 +16,7 @@ IDI_PAUSED ICON "../res/paused.ico"
 
 /* Les textes sont posés à l'exécution selon la langue choisie (voir lang.h). */
 #ifdef MOUSIGGLER_INSTALLED
-IDD_OPTIONS DIALOGEX 0, 0, 320, 228
+IDD_OPTIONS DIALOGEX 0, 0, 320, 236
 #else
 IDD_OPTIONS DIALOGEX 0, 0, 320, 210
 #endif
@@ -49,10 +52,10 @@ BEGIN
     AUTOCHECKBOX    "", IDC_STARTUP, 10, 148, 300, 12
     AUTOCHECKBOX    "", IDC_SHOWWELCOME, 10, 162, 300, 12
 
-    LTEXT           "", IDC_NOTE, 10, 182, 300, 18
+    LTEXT           "", IDC_NOTE, 10, 182, 300, 26
 
-    DEFPUSHBUTTON   "OK", IDOK, 206, 206, 50, 14
-    PUSHBUTTON      "", IDCANCEL, 260, 206, 50, 14
+    DEFPUSHBUTTON   "OK", IDOK, 206, 214, 50, 14
+    PUSHBUTTON      "", IDCANCEL, 260, 214, 50, 14
 #else
     LTEXT           "", IDC_NOTE, 10, 154, 300, 28
 
