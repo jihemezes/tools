@@ -21,6 +21,13 @@ on:
 
 permissions:
   contents: write
+  actions: read
+
+# Signature SignPath : active seulement pour une Release (pas sur une pull request) et une fois
+# la variable de dépôt SIGNPATH_ORGANIZATION_ID définie (Settings > Secrets and variables > Actions),
+# avec le secret SIGNPATH_API_TOKEN. Voir mousiggler/signpath/README.md.
+env:
+  SIGN: ${{ github.event_name != 'pull_request' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
 
 jobs:
   build:
@@ -46,11 +53,36 @@ jobs:
       - name: Compiler les deux éditions
         run: ./mousiggler/build.sh
 
+      - name: Envoyer les exe non signés (SignPath)
+        id: unsigned-exes
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: interne-exe-non-signes
+          path: |
+            mousiggler/build/portable/Mousiggler.exe
+            mousiggler/build/installed/Mousiggler.exe
+          retention-days: 1
+
+      - name: Signer les exe (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: mousiggler
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: exes
+          github-artifact-id: ${{ steps.unsigned-exes.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: mousiggler/build
+
       - name: Préparer le paquet portable
         run: |
           d=Mousiggler_Portable_v${{ steps.ver.outputs.version }}
           mkdir "$d"
-          cp mousiggler/build/portable/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md "$d/"
+          cp mousiggler/build/portable/Mousiggler.exe mousiggler/README.md mousiggler/CHANGELOG.md mousiggler/LICENSE "$d/"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -88,13 +120,36 @@ jobs:
         shell: pwsh
         run: '& $env:ISCC "/DAppVersion=${{ needs.build.outputs.version }}" mousiggler\installer\mousiggler.iss'
 
+      - name: Envoyer l'installeur non signé (SignPath)
+        id: unsigned-setup
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: interne-installeur-non-signe
+          path: mousiggler/build/Mousiggler_Setup_v${{ needs.build.outputs.version }}.exe
+          retention-days: 1
+
+      - name: Signer l'installeur (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: mousiggler
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: mousiggler/build
+
       - name: Préparer le paquet installeur
         shell: pwsh
         run: |
           $v = "${{ needs.build.outputs.version }}"
           $d = "Mousiggler_Installer_v$v"
           New-Item -ItemType Directory $d | Out-Null
-          Copy-Item "mousiggler\build\Mousiggler_Setup_v$v.exe", mousiggler\README.md, mousiggler\CHANGELOG.md $d
+          Copy-Item "mousiggler\build\Mousiggler_Setup_v$v.exe", mousiggler\README.md, mousiggler\CHANGELOG.md, mousiggler\LICENSE $d
 
       - uses: actions/upload-artifact@v4
         with:

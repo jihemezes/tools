@@ -139,6 +139,18 @@ Le workflow compile les deux éditions, crée `Mousiggler_Portable_vX.Y.Z.zip` e
 `mousiggler-vX.Y.Z` avec la section correspondante du CHANGELOG comme notes de version.
 Sur une pull request, il compile seulement, pour vérifier que tout se construit.
 
+## Licence
+
+Mousiggler est un logiciel libre, distribué sous licence
+[GNU GPL v3](LICENSE) (« GPL-3.0-or-later ») : il est gratuit, chacun peut l'utiliser,
+l'étudier, le modifier et le redistribuer, à condition que les versions redistribuées
+restent sous la même licence, avec leur code source. Il est fourni sans aucune garantie.
+
+## Signature du code et confidentialité
+
+Voir la [politique de signature du code (Code signing policy)](CODE_SIGNING_POLICY.md),
+qui décrit aussi la politique de confidentialité : Mousiggler n'établit aucune connexion réseau.
+
 ## Crédits
 
 Mousiggler est créé par Jean-Michel EZES.

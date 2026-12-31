@@ -1,4 +1,5 @@
 #!/bin/sh
+# Mousiggler - Copyright (C) 2026 Jean-Michel EZES - SPDX-License-Identifier: GPL-3.0-or-later
 # Compile les deux éditions de Mousiggler (Windows x64) avec MinGW-w64 :
 #   build/portable/Mousiggler.exe   édition portable (n'écrit rien sur le PC)
 #   build/installed/Mousiggler.exe  édition installée (réglages mémorisés, démarrage avec Windows)
